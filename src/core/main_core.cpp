@@ -37,6 +37,28 @@ int main() {
         std::cerr << "Error: Could not load " << initStateFile << "\n";
         return 1;
     }
+bool started = false;
+    while (!started) {
+        int fl = 0, rm = 0;
+        std::cout << "Choose your starting room (floor room, e.g. 1 1): ";
+        if (!(std::cin >> fl >> rm)) {
+            if (std::cin.eof()) {
+                return 1;
+            }
+            std::cin.clear();
+            std::cin.ignore(MAX_LINE_LEN, '\n');
+            std::cout << "Please type two numbers.\n";
+            continue;
+        }
+        std::cin.ignore(MAX_LINE_LEN, '\n');
+        if (validateStartingRoom(fl - 1, rm - 1, horizontalConn)) {
+            playerFloor = fl - 1;
+            playerRoom = rm - 1;
+            started = true;
+        } else {
+            std::cout << "That is not a valid starting room.\n";
+        }
+    }    
 
     std::cout << "===========================================\n";
     std::cout << " THE LAST TRAIN - SIMULATION INITIALIZED   \n";
