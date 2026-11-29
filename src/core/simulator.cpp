@@ -276,7 +276,11 @@ void runSimulation (int& playerFloor, int& playerRoom, int& energy, int& time, i
   bool lift2Operational = objectives[OBJ_FUSE_INSTALLED] && objectives[OBJ_LIFT_PASS];
   objectives[OBJ_LIFT2_ACTIVE] = lift2Operational;
   
-  cout << endl << "F" << playerFloor + 1 << "-R" << playerRoom + 1 << " Energy: " << energy << " Time: " << time << " Score: " << score << endl;
+  cout << endl;
+renderDashboard(playerFloor, playerRoom, energy, time, score,
+                inventory, inventoryCount, emergencyTripsLeft);
+renderRoomDetails(playerFloor, playerRoom, roomEntities,
+                  entityCounts[playerFloor][playerRoom]);
   cout << "Enter Command: ";
   if (!cin.getline(line, MAX_LINE_LEN)) { 
    break;
@@ -330,9 +334,43 @@ void runSimulation (int& playerFloor, int& playerRoom, int& energy, int& time, i
   }
   else if (stringEquals(cmd, "board")) {
    boardCommand(playerFloor, playerRoom, energy, time, score, objectives);
-  }       
+  }
+  else if (stringEquals(cmd, "map"))
+{
+    renderAsciiBuilding(playerFloor, playerRoom);
+}
+else if (stringEquals(cmd, "goals"))
+{
+    renderObjectivesChecklist(objectives);
+}
+else if (stringEquals(cmd, "save"))
+{
+    if (saveGameStateToFile("./out/savegame.txt", playerFloor, playerRoom, energy, time, score,
+                            inventory, inventoryCount, objectives, emergencyTripsLeft,
+                            roomEntities, entityCounts))
+    {
+        cout << "Game saved." << endl;
+    }
+    else
+    {
+        cout << "Save failed." << endl;
+    }
+}
+else if (stringEquals(cmd, "load"))
+{
+    if (loadGameStateFromFile("./out/savegame.txt", playerFloor, playerRoom, energy, time, score,
+                              inventory, inventoryCount, objectives, emergencyTripsLeft,
+                              roomEntities, entityCounts))
+    {
+        cout << "Game loaded." << endl;
+    }
+    else
+    {
+        cout << "Load failed." << endl;
+    }
+}       
   else if (stringEquals(cmd, "help")) {
-   cout << "Commands: move F R, inspect, collect A, use A, unlock CODE, board, save, quit" << endl;
+   cout << "Commands: move F R, inspect, collect A, use A, unlock CODE, board, map, goals, save, load, quit" << endl;
   }
   else {
    cout << "Undefined command. Enter help." << endl;
@@ -348,6 +386,9 @@ void runSimulation (int& playerFloor, int& playerRoom, int& energy, int& time, i
    }  
   }
  }
+ writeGameSummaryReport("./out/game_summary.txt", score, energy, time,
+                       objectives, objectives[OBJ_MISSION_WON]);
+cout << "Summary written to out/game_summary.txt" << endl;
 }   
         
    
