@@ -1,0 +1,22 @@
+THE LAST TRAIN - GAME SUMMARY
+Result: DEFEAT
+Final Score: 60
+Remaining Energy: 81
+Remaining Time: 37
+[X] Master Key
+[X] Clue 4
+[ ] Clue 2
+[ ] Clue 7
+[ ] Cabinet unlocked
+[ ] Train Key
+[X] Fuse collected
+[X] Fuse installed
+[X] Lift Pass
+[X] Lift 2 active
+[ ] Passenger rescued
+[ ] Cat carrier
+[ ] Cat secured
+[ ] Train prepared
+[ ] Mission won
+[ ] Mission failed
+Objectives completed: 6 / 16

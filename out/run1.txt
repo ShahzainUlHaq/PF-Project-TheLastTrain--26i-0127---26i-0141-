@@ -1,0 +1,223 @@
+Choose your starting room (floor room, e.g. 1 1): ===========================================
+ THE LAST TRAIN - SIMULATION INITIALIZED   
+===========================================
+
+-----------------------------------
+ PLAYER DASHBOARD
+-----------------------------------
+Current Room: F1-R2
+Energy: 100 / 100
+Time: 50 / 100
+Score: 0
+Emergency Trips Left: 3
+Inventory:
+(empty)
+F1-R2
+< - Master Key
+Enter Command: An Item was Collected
+
+-----------------------------------
+ PLAYER DASHBOARD
+-----------------------------------
+Current Room: F1-R2
+Energy: 99 / 100
+Time: 49 / 100
+Score: 10
+Emergency Trips Left: 3
+Inventory:
+< - Master Key
+F1-R2
+Nothing of interest here.
+Enter Command: You moved to F1-R1.
+
+-----------------------------------
+ PLAYER DASHBOARD
+-----------------------------------
+Current Room: F1-R1
+Energy: 96 / 100
+Time: 47 / 100
+Score: 10
+Emergency Trips Left: 3
+Inventory:
+< - Master Key
+F1-R1
+Nothing of interest here.
+Enter Command: You moved to F2-R1.
+
+-----------------------------------
+ PLAYER DASHBOARD
+-----------------------------------
+Current Room: F2-R1
+Energy: 94 / 100
+Time: 46 / 100
+Score: 10
+Emergency Trips Left: 3
+Inventory:
+< - Master Key
+F2-R1
+Nothing of interest here.
+Enter Command: You moved to F3-R1.
+
+-----------------------------------
+ PLAYER DASHBOARD
+-----------------------------------
+Current Room: F3-R1
+Energy: 92 / 100
+Time: 45 / 100
+Score: 10
+Emergency Trips Left: 3
+Inventory:
+< - Master Key
+F3-R1
+Nothing of interest here.
+Enter Command: You moved to F3-R2.
+
+-----------------------------------
+ PLAYER DASHBOARD
+-----------------------------------
+Current Room: F3-R2
+Energy: 90 / 100
+Time: 44 / 100
+Score: 10
+Emergency Trips Left: 3
+Inventory:
+< - Master Key
+F3-R2
+* - Fuse
+Enter Command: You found a clue: the digit 4.
+
+-----------------------------------
+ PLAYER DASHBOARD
+-----------------------------------
+Current Room: F3-R2
+Energy: 89 / 100
+Time: 43 / 100
+Score: 20
+Emergency Trips Left: 3
+Inventory:
+< - Master Key
+F3-R2
+* - Fuse
+Enter Command: An Item was Collected
+
+-----------------------------------
+ PLAYER DASHBOARD
+-----------------------------------
+Current Room: F3-R2
+Energy: 88 / 100
+Time: 42 / 100
+Score: 20
+Emergency Trips Left: 3
+Inventory:
+< - Master Key
+* - Fuse
+F3-R2
+Nothing of interest here.
+Enter Command: You moved to F3-R3.
+
+-----------------------------------
+ PLAYER DASHBOARD
+-----------------------------------
+Current Room: F3-R3
+Energy: 85 / 100
+Time: 40 / 100
+Score: 20
+Emergency Trips Left: 3
+Inventory:
+< - Master Key
+* - Fuse
+F3-R3
+~ - Cat
+Enter Command: You moved to F3-R4.
+
+-----------------------------------
+ PLAYER DASHBOARD
+-----------------------------------
+Current Room: F3-R4
+Energy: 83 / 100
+Time: 39 / 100
+Score: 20
+Emergency Trips Left: 3
+Inventory:
+< - Master Key
+* - Fuse
+F3-R4
+; - Control Panel
+( - Lift Pass
+Enter Command: An Item was Collected
+
+-----------------------------------
+ PLAYER DASHBOARD
+-----------------------------------
+Current Room: F3-R4
+Energy: 82 / 100
+Time: 38 / 100
+Score: 40
+Emergency Trips Left: 3
+Inventory:
+< - Master Key
+* - Fuse
+( - Lift Pass
+F3-R4
+; - Control Panel
+Enter Command: Fuse has been installed
+
+-----------------------------------
+ PLAYER DASHBOARD
+-----------------------------------
+Current Room: F3-R4
+Energy: 81 / 100
+Time: 37 / 100
+Score: 60
+Emergency Trips Left: 3
+Inventory:
+< - Master Key
+( - Lift Pass
+F3-R4
+; - Control Panel
+Enter Command: [X] Master Key
+[X] Clue 4
+[ ] Clue 2
+[ ] Clue 7
+[ ] Cabinet unlocked
+[ ] Train Key
+[X] Fuse collected
+[X] Fuse installed
+[X] Lift Pass
+[X] Lift 2 active
+[ ] Passenger rescued
+[ ] Cat carrier
+[ ] Cat secured
+[ ] Train prepared
+[ ] Mission won
+[ ] Mission failed
+
+-----------------------------------
+ PLAYER DASHBOARD
+-----------------------------------
+Current Room: F3-R4
+Energy: 81 / 100
+Time: 37 / 100
+Score: 60
+Emergency Trips Left: 3
+Inventory:
+< - Master Key
+( - Lift Pass
+F3-R4
+; - Control Panel
+Enter Command: Game saved.
+
+-----------------------------------
+ PLAYER DASHBOARD
+-----------------------------------
+Current Room: F3-R4
+Energy: 81 / 100
+Time: 37 / 100
+Score: 60
+Emergency Trips Left: 3
+Inventory:
+< - Master Key
+( - Lift Pass
+F3-R4
+; - Control Panel
+Enter Command: Summary written to out/game_summary.txt
