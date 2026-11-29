@@ -2,9 +2,25 @@
 #include "util.h"
 #include <fstream>
 #include <iostream>
-#include <string>
+#include <iomanip>
+using namespace std;
 
 // File persistence for savegame.txt and game_summary.txt using primitive variables
+
+
+static bool readLabel(ifstream& in, const char* expected)
+{
+    char word[MAX_NAME_LEN];
+    in >> setw(MAX_NAME_LEN) >> word;
+    return in && stringEquals(word, expected);
+}
+
+
+static bool readIntField(ifstream& in, const char* label, int& value)
+{
+    return readLabel(in, label) && (in >> value);
+}
+
 bool saveGameStateToFile(const char* filename,
                          int playerFloor, int playerRoom,
                          int energy, int time, int score,
@@ -13,59 +29,71 @@ bool saveGameStateToFile(const char* filename,
                          const char roomEntities[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM],
                          const int entityCounts[NUM_FLOORS][ROOMS_PER_FLOOR])
 {
-        if (inventoryCount < 0 || inventoryCount > MAX_INVENTORY_CAPACITY){
-        std::cout << "Invalid inventory count.\n";
+    if (inventoryCount < 0 || inventoryCount > MAX_INVENTORY_CAPACITY)
+    {
+        cout << "Invalid inventory count." << endl;
         return false;
     }
 
-    for (int f = 0; f < NUM_FLOORS; f++){
-        for (int r = 0; r < ROOMS_PER_FLOOR; r++){
-            if (entityCounts[f][r] < 0 ||
-                entityCounts[f][r] > MAX_ENTITIES_PER_ROOM){
-        std::cout << "Invalid room entity count.\n";
-        return false;
-       }
+    for (int f = 0; f < NUM_FLOORS; f++)
+    {
+        for (int r = 0; r < ROOMS_PER_FLOOR; r++)
+        {
+            if (entityCounts[f][r] < 0 || entityCounts[f][r] > MAX_ENTITIES_PER_ROOM)
+            {
+                cout << "Invalid room entity count." << endl;
+                return false;
+            }
+        }
     }
- }
-    std::ofstream out(filename);
+
+    ofstream out(filename);
     if (!out.is_open())
     {
-        std::cout << "Error opening file: " << filename << '\n';
+        cout << "Error opening file: " << filename << endl;
         return false;
     }
+
     out << "PLAYER_FLOOR " << playerFloor << '\n';
     out << "PLAYER_ROOM " << playerRoom << '\n';
     out << "ENERGY " << energy << '\n';
     out << "TIME " << time << '\n';
     out << "SCORE " << score << '\n';
     out << "EMERGENCY_TRIPS " << emergencyTripsLeft << '\n';
-   out << "INVENTORY_COUNT " << inventoryCount << '\n';
-  out << "INVENTORY";
- for (int i = 0; i < inventoryCount; i++){
-  out << " " << inventory[i];
-  }
-out << '\n';
-out << "OBJECTIVES";
-for (int i = 0; i < NUM_OBJECTIVES; i++){
-     out << " " << objectives[i];
+    out << "INVENTORY_COUNT " << inventoryCount << '\n';
+
+    out << "INVENTORY";
+    for (int i = 0; i < inventoryCount; i++)
+    {
+        out << " " << inventory[i];
     }
-   out << '\n';
-  for (int f = 0; f < NUM_FLOORS; f++){
-  for (int r = 0; r < ROOMS_PER_FLOOR; r++){
-      if (entityCounts[f][r] > 0) {
-           out << "ROOM " << f << " " << r << " " << entityCounts[f][r];
-    for (int i = 0; i < entityCounts[f][r]; i++){
-        out << " " << roomEntities[f][r][i];
-       }
-     out << '\n';
+    out << '\n';
+
+    out << "OBJECTIVES";
+    for (int i = 0; i < NUM_OBJECTIVES; i++)
+    {
+        out << " " << objectives[i];
     }
-  }
-}
-out.close();
-if (out.good()){
-   return true;
+    out << '\n';
+
+    for (int f = 0; f < NUM_FLOORS; f++)
+    {
+        for (int r = 0; r < ROOMS_PER_FLOOR; r++)
+        {
+            if (entityCounts[f][r] > 0)
+            {
+                out << "ROOM " << f << " " << r << " " << entityCounts[f][r];
+                for (int i = 0; i < entityCounts[f][r]; i++)
+                {
+                    out << " " << roomEntities[f][r][i];
+                }
+                out << '\n';
+            }
+        }
     }
-return false;
+
+    out.close();
+    return !out.fail();
 }
 
 bool loadGameStateFromFile(const char* filename,
@@ -76,20 +104,19 @@ bool loadGameStateFromFile(const char* filename,
                            char roomEntities[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM],
                            int entityCounts[NUM_FLOORS][ROOMS_PER_FLOOR])
 {
-        std::ifstream in(filename);
-
+    ifstream in(filename);
     if (!in.is_open())
     {
-        std::cout << "Error opening file: " << filename << '\n';
+        cout << "Error opening file: " << filename << endl;
         return false;
     }
 
-    int tmpFloor, tmpRoom, tmpEnergy, tmpTime;
-    int tmpScore, tmpTrips, tmpCount;
-
+    // Everything is read into temporary variables first, so a corrupt file
+    // never leaves the real game state half-changed.
+    int tmpFloor = 0, tmpRoom = 0, tmpEnergy = 0, tmpTime = 0;
+    int tmpScore = 0, tmpTrips = 0, tmpCount = 0;
     char tmpInv[MAX_INVENTORY_CAPACITY];
     bool tmpObj[NUM_OBJECTIVES];
-
     char tmpEnt[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM];
     int tmpCounts[NUM_FLOORS][ROOMS_PER_FLOOR];
 
@@ -101,59 +128,21 @@ bool loadGameStateFromFile(const char* filename,
         }
     }
 
-    std::string label;
-
-    if (!(in >> label >> tmpFloor) || label != "PLAYER_FLOOR")
+    if (!readIntField(in, "PLAYER_FLOOR", tmpFloor) ||
+        !readIntField(in, "PLAYER_ROOM", tmpRoom) ||
+        !readIntField(in, "ENERGY", tmpEnergy) ||
+        !readIntField(in, "TIME", tmpTime) ||
+        !readIntField(in, "SCORE", tmpScore) ||
+        !readIntField(in, "EMERGENCY_TRIPS", tmpTrips) ||
+        !readIntField(in, "INVENTORY_COUNT", tmpCount))
     {
-        std::cout << "Corrupt save file.\n";
+        cout << "Corrupt save file." << endl;
         return false;
     }
 
-    if (!(in >> label >> tmpRoom) || label != "PLAYER_ROOM")
+    if (tmpCount < 0 || tmpCount > MAX_INVENTORY_CAPACITY || !readLabel(in, "INVENTORY"))
     {
-        std::cout << "Corrupt save file.\n";
-        return false;
-    }
-
-    if (!(in >> label >> tmpEnergy) || label != "ENERGY")
-    {
-        std::cout << "Corrupt save file.\n";
-        return false;
-    }
-
-    if (!(in >> label >> tmpTime) || label != "TIME")
-    {
-        std::cout << "Corrupt save file.\n";
-        return false;
-    }
-
-    if (!(in >> label >> tmpScore) || label != "SCORE")
-    {
-        std::cout << "Corrupt save file.\n";
-        return false;
-    }
-
-    if (!(in >> label >> tmpTrips) || label != "EMERGENCY_TRIPS")
-    {
-        std::cout << "Corrupt save file.\n";
-        return false;
-    }
-
-    if (!(in >> label >> tmpCount) || label != "INVENTORY_COUNT")
-    {
-        std::cout << "Corrupt save file.\n";
-        return false;
-    }
-
-    if (tmpCount < 0 || tmpCount > MAX_INVENTORY_CAPACITY)
-    {
-        std::cout << "Corrupt save file.\n";
-        return false;
-    }
-
-    if (!(in >> label) || label != "INVENTORY")
-    {
-        std::cout << "Corrupt save file.\n";
+        cout << "Corrupt save file." << endl;
         return false;
     }
 
@@ -161,51 +150,39 @@ bool loadGameStateFromFile(const char* filename,
     {
         if (!(in >> tmpInv[i]))
         {
-            std::cout << "Corrupt save file.\n";
+            cout << "Corrupt save file." << endl;
             return false;
         }
     }
 
-    if (!(in >> label) || label != "OBJECTIVES")
+    if (!readLabel(in, "OBJECTIVES"))
     {
-        std::cout << "Corrupt save file.\n";
+        cout << "Corrupt save file." << endl;
         return false;
     }
 
     for (int i = 0; i < NUM_OBJECTIVES; i++)
     {
-        int value;
-
+        int value = 0;
         if (!(in >> value) || (value != 0 && value != 1))
         {
-            std::cout << "Corrupt save file.\n";
+            cout << "Corrupt save file." << endl;
             return false;
         }
-
         tmpObj[i] = (value == 1);
     }
 
-    while (in >> label)
+  
+    char word[MAX_NAME_LEN];
+    while (in >> setw(MAX_NAME_LEN) >> word)
     {
-        if (label != "ROOM")
-        {
-            std::cout << "Corrupt save file.\n";
-            return false;
-        }
-
-        int f, r, n;
-
-        if (!(in >> f >> r >> n))
-        {
-            std::cout << "Corrupt save file.\n";
-            return false;
-        }
-
-        if (f < 0 || f >= NUM_FLOORS ||
+        int f = 0, r = 0, n = 0;
+        if (!stringEquals(word, "ROOM") || !(in >> f >> r >> n) ||
+            f < 0 || f >= NUM_FLOORS ||
             r < 0 || r >= ROOMS_PER_FLOOR ||
             n < 0 || n > MAX_ENTITIES_PER_ROOM)
         {
-            std::cout << "Corrupt save file.\n";
+            cout << "Corrupt save file." << endl;
             return false;
         }
 
@@ -213,11 +190,10 @@ bool loadGameStateFromFile(const char* filename,
         {
             if (!(in >> tmpEnt[f][r][i]))
             {
-                std::cout << "Corrupt save file.\n";
+                cout << "Corrupt save file." << endl;
                 return false;
             }
         }
-
         tmpCounts[f][r] = n;
     }
 
@@ -227,10 +203,11 @@ bool loadGameStateFromFile(const char* filename,
         tmpTime < 0 || tmpTime > MAX_TIME ||
         tmpTrips < 0)
     {
-        std::cout << "Corrupt save file.\n";
+        cout << "Corrupt save file." << endl;
         return false;
     }
 
+    
     playerFloor = tmpFloor;
     playerRoom = tmpRoom;
     energy = tmpEnergy;
@@ -254,7 +231,6 @@ bool loadGameStateFromFile(const char* filename,
         for (int r = 0; r < ROOMS_PER_FLOOR; r++)
         {
             entityCounts[f][r] = tmpCounts[f][r];
-
             for (int i = 0; i < tmpCounts[f][r]; i++)
             {
                 roomEntities[f][r][i] = tmpEnt[f][r][i];
@@ -269,25 +245,15 @@ void writeGameSummaryReport(const char* filename,
                             int score, int remainingEnergy, int remainingTime,
                             const bool objectives[NUM_OBJECTIVES], bool victory)
 {
-    std::ofstream out(filename);
-
+    ofstream out(filename);
     if (!out.is_open())
     {
-        std::cout << "Error opening file: " << filename << '\n';
+        cout << "Error opening file: " << filename << endl;
         return;
     }
 
     out << "THE LAST TRAIN - GAME SUMMARY\n";
-
-    if (victory)
-    {
-        out << "Result: VICTORY\n";
-    }
-    else
-    {
-        out << "Result: DEFEAT\n";
-    }
-
+    out << (victory ? "Result: VICTORY\n" : "Result: DEFEAT\n");
     out << "Final Score: " << score << '\n';
     out << "Remaining Energy: " << remainingEnergy << '\n';
     out << "Remaining Time: " << remainingTime << '\n';
@@ -312,20 +278,15 @@ void writeGameSummaryReport(const char* filename,
     };
 
     int completed = 0;
-
     for (int i = 0; i < NUM_OBJECTIVES; i++)
     {
-        out << (objectives[i] ? "[X] " : "[ ] ")
-            << labels[i] << '\n';
-
+        out << (objectives[i] ? "[X] " : "[ ] ") << labels[i] << '\n';
         if (objectives[i])
         {
             completed++;
         }
     }
 
-    out << "Objectives completed: "
-        << completed << " / " << NUM_OBJECTIVES << '\n';
-
+    out << "Objectives completed: " << completed << " / " << NUM_OBJECTIVES << '\n';
     out.close();
 }
